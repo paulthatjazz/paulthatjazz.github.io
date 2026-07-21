@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paul Crossley</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+    <link rel="shortcut icon" href="favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+</head>
+<body>
+    <div class="loading-screen">
+        <div class="loading-spinner"></div>
+    </div>
+    <!-- Container for clouds with overflow control -->
+    <div class="cloud-container"></div>
+    <!-- Mobile header that appears only on small screens -->
+    <div class="mobile-header">
+        <div class="avatar">
+            <img src="https://avatars.githubusercontent.com/u/29954653" alt="Paul Crossley">
+        </div>
+        <h1>Paul Crossley</h1>
+        <div class="mobile-social-wrapper">
+            <button class="mobile-social-toggle" aria-label="Show social links">
+                <i class="fas fa-share-alt"></i> Follow
+            </button>
+            <div class="mobile-social-dropdown">
+                <div class="social-links">
+                    <a href="https://github.com/paulthatjazz" target="_blank" class="social-link">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/pauljoncrossley/" target="_blank" class="social-link">
+                        <i class="fab fa-linkedin"></i>
+                        <span>LinkedIn</span>
+                    </a>
+                    <a href="https://orcid.org/0000-0002-3587-6067" target="_blank" class="social-link">
+                        <i class="fab fa-orcid"></i>
+                        <span>ORCID</span>
+                    </a>
+                    <a href="https://profiles.sussex.ac.uk/p592943-paul-crossley" target="_blank" class="social-link">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>UoS</span>
+                    </a>
+                    <a href="https://twitter.com/paulthtjazz" target="_blank" class="social-link">
+                        <i class="fab fa-twitter"></i>
+                        <span>Twitter</span>
+                    </a>
+                    <a href="https://bsky.app/profile/paulthatjazz.bsky.social" target="_blank" class="social-link">
+                        <i class="fab fa-bluesky"></i>
+                        <span>Bluesky</span>
+                    </a>
+                    <a href="https://www.instagram.com/paulthatjazz/" target="_blank" class="social-link">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </a>
+                    <a href="mailto:p.j.crossley@sussex.ac.uk" class="social-link">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="mobile-header-text">
+            <h2>Research Fellow & Software Developer</h2>
+        </div>
+    </div>
+    <section class="content">
+        <div class="side">
+            <div class="sidebar-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="sidebar-content">
+                <div class="avatar">
+                    <img src="https://avatars.githubusercontent.com/u/29954653" alt="Paul Crossley">
+                </div>
+                <h1>Paul Crossley</h1>
+                <h2>Research Fellow & Software Developer</h2>
+                <div class="social-links">
+                    <a href="https://github.com/paulthatjazz" target="_blank" class="social-link">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/pauljoncrossley/" target="_blank" class="social-link">
+                        <i class="fab fa-linkedin"></i>
+                        <span>LinkedIn</span>
+                    </a>
+                    <a href="https://orcid.org/0000-0002-3587-6067" target="_blank" class="social-link">
+                        <i class="fab fa-orcid"></i>
+                        <span>ORCID</span>
+                    </a>
+                    <a href="https://profiles.sussex.ac.uk/p592943-paul-crossley" target="_blank" class="social-link">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>UoS</span>
+                    </a>
+                    <a href="https://twitter.com/paulthtjazz" target="_blank" class="social-link">
+                        <i class="fab fa-twitter"></i>
+                        <span>Twitter</span>
+                    </a>
+                    <a href="https://bsky.app/profile/paulthatjazz.bsky.social" target="_blank" class="social-link">
+                        <i class="fab fa-bluesky"></i>
+                        <span>Bluesky</span>
+                    </a>
+                    <a href="https://www.instagram.com/paulthatjazz/" target="_blank" class="social-link">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </a>
+                    <a href="mailto:p.j.crossley@sussex.ac.uk" class="social-link">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="main">
+            <nav class="main-nav">
+                <ul>
+                    <li class="active"><a href="#about">About</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#publications">Publications</a></li>
+                </ul>
+            </nav>
+            <div id="about" class="about-me main-content active">
+                <p class="intro">
+                    <span class="emoji wave">👋</span> Hi, I'm Paul. Nice to meet you!
+                </p>
+                <p>
+                    <span class="emoji bounce">💻</span> I'm a Research Fellow and Software Developer at the <a href="https://wearepal.ai" target="_blank">Predictive Analytics Lab (PAL)</a>, where I'm currently working on the LIMMMA project (Landscapes Integrative Mapping and Modelling for Multifunctional Analysis).
+                </p>
+                <p>
+                    <span class="emoji bounce">📍</span> I'm based in the North of England living with my wonderful <span style="text-decoration: line-through;">girlfriend</span> fiancée.
+                </p>
+                <p>
+                    <span class="emoji bounce">🐾</span> Driven mad by a crazy golden retriever named Peanut Butter. (You should check out his <a href="https://www.instagram.com/hansgoobers" target="_blank">instagram</a>.)
+                </p>
+                <p>
+                    <span class="emoji bounce">🎓</span> BSc (2014–2017) and MSc (2019–2020) in Computer Science from Liverpool Hope University.
+                </p>
+                <p>
+                    <span class="emoji bounce">🧠</span> I'm really passionate about machine learning — and just as curious about the ethical side of AI and technology.
+                </p>
+                <p>
+                    <span class="emoji bounce">🔍</span> I'm planning to start a PhD soon, diving even deeper into how we can build tech that's both innovative and responsible.
+                </p>
+                <p>
+                    <span class="emoji bounce">💬</span> I'm always happy to consider freelance projects — just drop me an email if you'd like to chat!
+                </p>
+                <p>
+                    <span class="emoji bounce">🤔</span> Fun fact: This website changes based on the time of day.
+                </p>
+            </div>
+            <div id="projects" class="projects main-content">
+                
+                <div class="search-container">
+                    <input type="text" id="site-search" placeholder="Search..." aria-label="Search site">
+                </div>
+                
+                <div class="project-card">
+                    <h2>LIMMMA</h2>
+                    <p>Landscapes integrative mapping and modelling for multifunctional analysis - A tool and platform for multifunctional landscape analysis.</p>
+                    <br>
+                    <a href="https://wearepal.ai/projects/ssrp" target="_blank" class="pub-link"><i class="fas fa-external-link-alt"></i> More about LIMMMA</a>
+                </div>
+                <div class="project-card">
+                    <h2>HUM19</h2>
+                    <p>HUM19 is a standalone collection of 19th-century literature that draws on the same linguistic methodology developed for Hansard at Huddersfield. Using tools such as word frequency analysis, KWIC displays, and visualisations like word clouds, HUM19 allows users to explore patterns of language and meaning in literary texts from the period.</p>
+                    <br>
+                    <p>HUM19 is currently unavailable</p>
+                </div>
+                <div class="project-card">
+                    <h2>Hansard at Huddersfield</h2>
+                    <p>Hansard at Huddersfield is a web-based interface that applies linguistic functions to the Hansard corpus, sourced from parliamentary records. It includes features such as word frequency analysis, visualisations like word clouds, and key word in context (KWIC) displays.</p>
+                    <br>
+                    <p>Hansard at Huddersfield is currently unavailable.</p>
+                </div>
+            </div>
+            <div id="publications" class="publications main-content">
+                
+                <div class="publication">
+                    <h2>Hansard at Huddersfield: Adapting Corpus Linguistic Methods for Non-Specialist Use</h2>
+                    <div class="pub-meta">
+                        <p class="authors">Alexander von Lünen,
+                            Lesley Jeffries,
+                            Fransina Stradling,
+                            Hugo Sanjurjo González and
+                            Paul Crossley</p>
+                        <p class="venue">International Journal of Humanities and Arts Computing, 2023</p>
+                    </div>
+                    <a href="https://www.euppublishing.com/doi/10.3366/ijhac.2023.0298" target="_blank" class="pub-link"><i class="fas fa-external-link-alt"></i> View Publication</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="dog-placeholder">
+        <div class="dog-ear"></div>
+    </div>
+    <div class="attribution">
+        © 2025 Paul Crossley
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

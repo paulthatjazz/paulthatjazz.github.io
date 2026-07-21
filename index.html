@@ -2,207 +2,165 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Paul Crossley</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
-    <link rel="shortcut icon" href="favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="favicon/site.webmanifest" />
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+    <link rel="shortcut icon" href="favicon/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+    <link rel="manifest" href="favicon/site.webmanifest">
 </head>
 <body>
-    <div class="loading-screen">
-        <div class="loading-spinner"></div>
-    </div>
-    <!-- Container for clouds with overflow control -->
-    <div class="cloud-container"></div>
-    <!-- Mobile header that appears only on small screens -->
-    <div class="mobile-header">
-        <div class="avatar">
-            <img src="https://avatars.githubusercontent.com/u/29954653" alt="Paul Crossley">
-        </div>
-        <h1>Paul Crossley</h1>
-        <div class="mobile-social-wrapper">
-            <button class="mobile-social-toggle" aria-label="Show social links">
-                <i class="fas fa-share-alt"></i> Follow
-            </button>
-            <div class="mobile-social-dropdown">
-                <div class="social-links">
-                    <a href="https://github.com/paulthatjazz" target="_blank" class="social-link">
-                        <i class="fab fa-github"></i>
-                        <span>GitHub</span>
-                    </a>
-                    <a href="https://www.linkedin.com/in/pauljoncrossley/" target="_blank" class="social-link">
-                        <i class="fab fa-linkedin"></i>
-                        <span>LinkedIn</span>
-                    </a>
-                    <a href="https://orcid.org/0000-0002-3587-6067" target="_blank" class="social-link">
-                        <i class="fab fa-orcid"></i>
-                        <span>ORCID</span>
-                    </a>
-                    <a href="https://profiles.sussex.ac.uk/p592943-paul-crossley" target="_blank" class="social-link">
-                        <i class="fas fa-user-graduate"></i>
-                        <span>UoS</span>
-                    </a>
-                    <a href="https://twitter.com/paulthtjazz" target="_blank" class="social-link">
-                        <i class="fab fa-twitter"></i>
-                        <span>Twitter</span>
-                    </a>
-                    <a href="https://bsky.app/profile/paulthatjazz.bsky.social" target="_blank" class="social-link">
-                        <i class="fab fa-bluesky"></i>
-                        <span>Bluesky</span>
-                    </a>
-                    <a href="https://www.instagram.com/paulthatjazz/" target="_blank" class="social-link">
-                        <i class="fab fa-instagram"></i>
-                        <span>Instagram</span>
-                    </a>
-                    <a href="mailto:p.j.crossley@sussex.ac.uk" class="social-link">
-                        <i class="fas fa-envelope"></i>
-                        <span>Email</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="mobile-header-text">
-            <h2>Research Fellow & Software Developer</h2>
-        </div>
-    </div>
-    <section class="content">
-        <div class="side">
-            <div class="sidebar-toggle">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-            <div class="sidebar-content">
-                <div class="avatar">
-                    <img src="https://avatars.githubusercontent.com/u/29954653" alt="Paul Crossley">
-                </div>
-                <h1>Paul Crossley</h1>
-                <h2>Research Fellow & Software Developer</h2>
-                <div class="social-links">
-                    <a href="https://github.com/paulthatjazz" target="_blank" class="social-link">
-                        <i class="fab fa-github"></i>
-                        <span>GitHub</span>
-                    </a>
-                    <a href="https://www.linkedin.com/in/pauljoncrossley/" target="_blank" class="social-link">
-                        <i class="fab fa-linkedin"></i>
-                        <span>LinkedIn</span>
-                    </a>
-                    <a href="https://orcid.org/0000-0002-3587-6067" target="_blank" class="social-link">
-                        <i class="fab fa-orcid"></i>
-                        <span>ORCID</span>
-                    </a>
-                    <a href="https://profiles.sussex.ac.uk/p592943-paul-crossley" target="_blank" class="social-link">
-                        <i class="fas fa-user-graduate"></i>
-                        <span>UoS</span>
-                    </a>
-                    <a href="https://twitter.com/paulthtjazz" target="_blank" class="social-link">
-                        <i class="fab fa-twitter"></i>
-                        <span>Twitter</span>
-                    </a>
-                    <a href="https://bsky.app/profile/paulthatjazz.bsky.social" target="_blank" class="social-link">
-                        <i class="fab fa-bluesky"></i>
-                        <span>Bluesky</span>
-                    </a>
-                    <a href="https://www.instagram.com/paulthatjazz/" target="_blank" class="social-link">
-                        <i class="fab fa-instagram"></i>
-                        <span>Instagram</span>
-                    </a>
-                    <a href="mailto:p.j.crossley@sussex.ac.uk" class="social-link">
-                        <i class="fas fa-envelope"></i>
-                        <span>Email</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="main">
-            <nav class="main-nav">
-                <ul>
-                    <li class="active"><a href="#about">About</a></li>
-                    <li><a href="#projects">Projects</a></li>
-                    <li><a href="#publications">Publications</a></li>
-                </ul>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+
+    <div class="shell">
+        <header class="site-header">
+            <nav class="site-nav" aria-label="Primary">
+                <button type="button" class="nav-btn" data-panel="home">Home</button>
+                <button type="button" class="nav-btn" data-panel="about">About</button>
+                <button type="button" class="nav-btn" data-panel="projects">
+                    <span class="nav-full">Projects</span>
+                    <span class="nav-short">Work</span>
+                </button>
+                <button type="button" class="nav-btn" data-panel="publications">
+                    <span class="nav-full">Publications</span>
+                    <span class="nav-short">Pubs</span>
+                </button>
             </nav>
-            <div id="about" class="about-me main-content active">
-                <p class="intro">
-                    <span class="emoji wave">👋</span> Hi, I'm Paul. Nice to meet you!
-                </p>
-                <p>
-                    <span class="emoji bounce">💻</span> I'm a Research Fellow and Software Developer at the <a href="https://wearepal.ai" target="_blank">Predictive Analytics Lab (PAL)</a>, where I'm currently working on the LIMMMA project (Landscapes Integrative Mapping and Modelling for Multifunctional Analysis).
-                </p>
-                <p>
-                    <span class="emoji bounce">📍</span> I'm based in the North of England living with my wonderful <span style="text-decoration: line-through;">girlfriend</span> fiancée.
-                </p>
-                <p>
-                    <span class="emoji bounce">🐾</span> Driven mad by a crazy golden retriever named Peanut Butter. (You should check out his <a href="https://www.instagram.com/hansgoobers" target="_blank">instagram</a>.)
-                </p>
-                <p>
-                    <span class="emoji bounce">🎓</span> BSc (2014–2017) and MSc (2019–2020) in Computer Science from Liverpool Hope University.
-                </p>
-                <p>
-                    <span class="emoji bounce">🧠</span> I'm really passionate about machine learning — and just as curious about the ethical side of AI and technology.
-                </p>
-                <p>
-                    <span class="emoji bounce">🔍</span> I'm planning to start a PhD soon, diving even deeper into how we can build tech that's both innovative and responsible.
-                </p>
-                <p>
-                    <span class="emoji bounce">💬</span> I'm always happy to consider freelance projects — just drop me an email if you'd like to chat!
-                </p>
-                <p>
-                    <span class="emoji bounce">🤔</span> Fun fact: This website changes based on the time of day.
-                </p>
-            </div>
-            <div id="projects" class="projects main-content">
-                
-                <div class="search-container">
-                    <input type="text" id="site-search" placeholder="Search..." aria-label="Search site">
+        </header>
+
+        <main>
+            <div class="glitch-overlay" aria-hidden="true"></div>
+
+            <section id="home" class="panel panel-home" aria-label="Home" hidden>
+                <p class="hero-eyebrow">Research Fellow &amp; PhD Student</p>
+                <h1 class="hero-name">Paul Crossley</h1>
+                <p class="hero-lede">Teaching machines cool stuff, while trying to avoid the robot apocalypse. <span class="paperclip-trigger" id="paperclip-trigger" aria-hidden="true">📎</span></p>
+                <div class="hero-actions">
+                    <button type="button" class="btn btn-primary" data-panel="about">Get to know me</button>
+                    <a href="mailto:p.j.crossley@sussex.ac.uk" class="btn btn-ghost">Say hello</a>
                 </div>
-                
-                <div class="project-card">
-                    <h2>LIMMMA</h2>
-                    <p>Landscapes integrative mapping and modelling for multifunctional analysis - A tool and platform for multifunctional landscape analysis.</p>
-                    <br>
-                    <a href="https://wearepal.ai/projects/ssrp" target="_blank" class="pub-link"><i class="fas fa-external-link-alt"></i> More about LIMMMA</a>
-                </div>
-                <div class="project-card">
-                    <h2>HUM19</h2>
-                    <p>HUM19 is a standalone collection of 19th-century literature that draws on the same linguistic methodology developed for Hansard at Huddersfield. Using tools such as word frequency analysis, KWIC displays, and visualisations like word clouds, HUM19 allows users to explore patterns of language and meaning in literary texts from the period.</p>
-                    <br>
-                    <p>HUM19 is currently unavailable</p>
-                </div>
-                <div class="project-card">
-                    <h2>Hansard at Huddersfield</h2>
-                    <p>Hansard at Huddersfield is a web-based interface that applies linguistic functions to the Hansard corpus, sourced from parliamentary records. It includes features such as word frequency analysis, visualisations like word clouds, and key word in context (KWIC) displays.</p>
-                    <br>
-                    <p>Hansard at Huddersfield is currently unavailable.</p>
-                </div>
-            </div>
-            <div id="publications" class="publications main-content">
-                
-                <div class="publication">
-                    <h2>Hansard at Huddersfield: Adapting Corpus Linguistic Methods for Non-Specialist Use</h2>
-                    <div class="pub-meta">
-                        <p class="authors">Alexander von Lünen,
-                            Lesley Jeffries,
-                            Fransina Stradling,
-                            Hugo Sanjurjo González and
-                            Paul Crossley</p>
-                        <p class="venue">International Journal of Humanities and Arts Computing, 2023</p>
+            </section>
+
+            <section id="about" class="panel" aria-label="About" hidden>
+                <h2 class="panel-title">About</h2>
+                <div class="panel-body">
+                    <div class="about-copy">
+                        <p><mark>Research Fellow</mark> and <mark>PhD student</mark> in the <mark>Department of Informatics</mark> at the <mark>University of Sussex</mark>, working on <mark>LIMMMA</mark> (Landscapes Integrative Mapping and Modelling for Multifunctional Analysis) as part of the <mark>LEAF Indonesia</mark> project, within the <a href="https://wearepal.ai" target="_blank" rel="noopener">Predictive Analytics Lab (PAL)</a>.</p>
+                        <p>A proud Northerner in exile, now settled in <mark>East Sussex</mark> with my fiancée and a golden retriever named <mark>Peanut Butter</mark> (<a href="https://www.instagram.com/hansgoobers" target="_blank" rel="noopener">Instagram</a>).</p>
+                        <p><mark>BSc &amp; MSc Computer Science</mark>, <mark>Liverpool Hope</mark>. Currently researching <mark>agentic AI</mark> and <mark>geospatial nature-based solutions</mark>, teaching machines to think about landscapes when I'm not being dragged around one by the dog.</p>
+                        <p>Open to <mark>freelance</mark> work, particularly projects related to my research interests. If you've got a problem that needs solving <a href="mailto:p.j.crossley@sussex.ac.uk">get in touch</a>.</p>
                     </div>
-                    <a href="https://www.euppublishing.com/doi/10.3366/ijhac.2023.0298" target="_blank" class="pub-link"><i class="fas fa-external-link-alt"></i> View Publication</a>
+                    <ul class="social-row" aria-label="Social links">
+                        <li><a href="https://github.com/paulthatjazz" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a></li>
+                        <li><a href="https://www.linkedin.com/in/pauljoncrossley/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a></li>
+                        <li><a href="https://orcid.org/0000-0002-3587-6067" target="_blank" rel="noopener" aria-label="ORCID"><i class="fab fa-orcid"></i></a></li>
+                        <li><a href="https://profiles.sussex.ac.uk/p592943-paul-crossley" target="_blank" rel="noopener" aria-label="University of Sussex"><i class="fas fa-user-graduate"></i></a></li>
+                        <li><a href="https://twitter.com/paulthtjazz" target="_blank" rel="noopener" aria-label="Twitter"><i class="fab fa-twitter"></i></a></li>
+                        <li><a href="https://bsky.app/profile/paulthatjazz.bsky.social" target="_blank" rel="noopener" aria-label="Bluesky"><i class="fab fa-bluesky"></i></a></li>
+                        <li><a href="https://www.instagram.com/paulthatjazz/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a></li>
+                        <li><a href="mailto:p.j.crossley@sussex.ac.uk" aria-label="Email"><i class="fas fa-envelope"></i></a></li>
+                    </ul>
                 </div>
+            </section>
+
+            <section id="projects" class="panel" aria-label="Projects" hidden>
+                <h2 class="panel-title">Projects</h2>
+                <div class="panel-body project-stage">
+                    <div class="project-view project-view-list is-active" id="project-list-view">
+                        <ul class="project-list">
+                            <li>
+                                <button type="button" class="project-item" data-project="limmma">
+                                    <h3>LIMMMA</h3>
+                                    <p>Multifunctional landscape mapping and modelling platform.</p>
+                                    <span class="project-hint">View details <i class="fas fa-arrow-right"></i></span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="project-item" data-project="hum19">
+                                    <h3>HUM19</h3>
+                                    <p>19th-century literature corpus with linguistic analysis tools.</p>
+                                    <span class="project-hint">View details <i class="fas fa-arrow-right"></i></span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="project-item" data-project="hansard">
+                                    <h3>Hansard at Huddersfield</h3>
+                                    <p>Linguistic interface for the Hansard parliamentary corpus.</p>
+                                    <span class="project-hint">View details <i class="fas fa-arrow-right"></i></span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="project-view project-view-detail" id="project-detail-view" hidden>
+                        <button type="button" class="project-back" id="project-back">
+                            <i class="fas fa-arrow-left"></i> All projects
+                        </button>
+                        <p class="project-detail-eyebrow">Project</p>
+                        <h3 id="project-detail-title"></h3>
+                        <div class="project-detail-body" id="project-detail-body"></div>
+                        <div class="project-detail-footer" id="project-detail-footer"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="publications" class="panel" aria-label="Publications" hidden>
+                <h2 class="panel-title">Publications</h2>
+                <div class="panel-body project-stage">
+                    <div class="project-view project-view-list is-active" id="pub-list-view">
+                        <ul class="project-list">
+                            <li>
+                                <button type="button" class="project-item" data-publication="national-targets">
+                                    <h3>National targets, local landscapes: Challenges and possibilities for sustainable multifunctional land use planning in England</h3>
+                                    <p>Environmental Impact Assessment Review, 2026</p>
+                                    <span class="project-hint">View details <i class="fas fa-arrow-right"></i></span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="project-item" data-publication="hansard-ijhac">
+                                    <h3>Hansard at Huddersfield: Adapting Corpus Linguistic Methods for Non-Specialist Use</h3>
+                                    <p>International Journal of Humanities and Arts Computing, 2023</p>
+                                    <span class="project-hint">View details <i class="fas fa-arrow-right"></i></span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="project-view project-view-detail" id="pub-detail-view" hidden>
+                        <button type="button" class="project-back" id="pub-back">
+                            <i class="fas fa-arrow-left"></i> All publications
+                        </button>
+                        <p class="project-detail-eyebrow">Publication</p>
+                        <h3 id="pub-detail-title"></h3>
+                        <div class="project-detail-body" id="pub-detail-body"></div>
+                        <div class="project-detail-footer" id="pub-detail-footer"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; <span id="year">2026</span> Paul Crossley</p>
+            <div class="panel-dots" aria-hidden="true">
+                <span class="dot active" data-dot="home"></span>
+                <span class="dot" data-dot="about"></span>
+                <span class="dot" data-dot="projects"></span>
+                <span class="dot" data-dot="publications"></span>
             </div>
-        </div>
-    </section>
-    <div class="dog-placeholder">
-        <div class="dog-ear"></div>
+        </footer>
     </div>
-    <div class="attribution">
-        © 2025 Paul Crossley
-    </div>
+
+    <button type="button" class="panel-arrow panel-arrow-prev" id="panel-prev" aria-label="Previous panel">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button type="button" class="panel-arrow panel-arrow-next" id="panel-next" aria-label="Next panel">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+
     <script src="script.js"></script>
 </body>
 </html>

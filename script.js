@@ -625,7 +625,11 @@
         window.setTimeout(() => {
             showPanel("home");
         }, 1000);
+
+        return { step };
     }
+
+    const detailControllers = [];
 
     function setupGlitchDetail({
         items,
@@ -741,6 +745,90 @@
                 closeDetail();
             }
         });
+
+        detailControllers.push({
+            isOpen: () => showingDetail,
+            close: closeDetail,
+        });
+    }
+
+    function setupSwipe(step) {
+        const shell = document.querySelector(".shell");
+        if (!shell) return;
+
+        const THRESHOLD = 56;
+        let startX = 0;
+        let startY = 0;
+        let tracking = false;
+        let axis = null;
+
+        function openDetailController() {
+            return detailControllers.find((controller) => controller.isOpen());
+        }
+
+        shell.addEventListener(
+            "touchstart",
+            (event) => {
+                if (event.touches.length !== 1) return;
+                const touch = event.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                tracking = true;
+                axis = null;
+            },
+            { passive: true }
+        );
+
+        shell.addEventListener(
+            "touchmove",
+            (event) => {
+                if (!tracking || event.touches.length !== 1) return;
+                const touch = event.touches[0];
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+
+                if (axis === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+                    axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+                }
+
+                // Keep horizontal swipes from fighting the page; allow vertical scroll
+                if (axis === "x" && event.cancelable) {
+                    event.preventDefault();
+                }
+            },
+            { passive: false }
+        );
+
+        function endSwipe(event) {
+            if (!tracking) return;
+            tracking = false;
+
+            if (axis !== "x") return;
+
+            const touch = event.changedTouches[0];
+            if (!touch) return;
+
+            const dx = touch.clientX - startX;
+            const dy = touch.clientY - startY;
+            if (Math.abs(dx) < THRESHOLD || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+
+            const openDetail = openDetailController();
+
+            if (dx > 0) {
+                // swipe right → back
+                if (openDetail) openDetail.close();
+                else step(-1);
+            } else if (!openDetail) {
+                // swipe left → next panel
+                step(1);
+            }
+        }
+
+        shell.addEventListener("touchend", endSwipe, { passive: true });
+        shell.addEventListener("touchcancel", () => {
+            tracking = false;
+            axis = null;
+        }, { passive: true });
     }
 
     function setupProjectDetail() {
@@ -837,9 +925,10 @@
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
     resize();
-    setupPanels();
+    const panelNav = setupPanels();
     setupProjectDetail();
     setupPublicationDetail();
+    setupSwipe(panelNav.step);
     document.querySelectorAll(".about-copy mark").forEach((mark) => {
         const duration = 11 + Math.random() * 10;
         const delay = -Math.random() * duration;

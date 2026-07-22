@@ -59,6 +59,7 @@ body {
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: 0;
+    touch-action: pan-y;
 }
 
 a {

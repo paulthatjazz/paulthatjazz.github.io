@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Have Burnley won at home yet?</title>
+<meta name="claude:search" content="A simple counter showing the days and home league games since Burnley FC last won at Turf Moor. The day count updates whenever the page opens. Claret and sky blue, two big numbers. Also known as the Burnley home drought tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f3f4;--ink:#2a1020;--muted:#6b5560;--claret:#6c1d45;--sky:#7cc4dd;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b0d16;--ink:#f3e9ee;--muted:#b59fab;--claret:#d98bb0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b0d16;--ink:#f3e9ee;--muted:#b59fab;--claret:#d98bb0;color-scheme:dark}
+html{height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;line-height:1.4}
+main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem}
+h1{font-size:clamp(1.1rem,3.5vw,1.4rem);font-weight:800;margin:0 0 2rem;max-width:28rem}
+.row{display:flex;flex-wrap:wrap;gap:1.5rem 3.5rem;border-top:6px solid var(--claret);padding-top:1.5rem}
+.n{font-weight:800;font-size:clamp(5rem,26vw,9.5rem);line-height:.9;letter-spacing:-.04em;color:var(--claret);font-variant-numeric:tabular-nums}
+.row div:nth-child(2) .n{color:var(--ink)}
+.row.live #games::after{content:"*";font-size:.45em;vertical-align:top;margin-left:.05em}
+.l{margin-top:.5rem;color:var(--muted)}
+.note{margin-top:2.5rem;padding-left:1rem;border-left:5px solid var(--sky);color:var(--muted)}
+.note b{color:var(--ink)}
+.live{margin-top:2rem}
+.live button{font:inherit;font-weight:800;padding:.6rem 1.1rem;border:2px solid var(--claret);background:var(--claret);color:var(--bg);border-radius:4px;cursor:pointer}
+.live button:disabled{opacity:.6;cursor:default}
+.live button:focus-visible,.live input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.live label{margin-left:1rem;color:var(--muted);font-size:.95rem}
+#liveout{margin:.9rem 0 0;padding:.2rem .4rem;margin-left:-.4rem;font-size:1.25rem;font-weight:800}
+#liveout.on::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--sky);margin-right:.6rem;vertical-align:.05em;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sky) 70%,transparent)}100%{box-shadow:0 0 0 .8rem transparent}}
+#liveout.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%,35%{background:var(--sky);color:#2a1020}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){#liveout.on::before,#liveout.flash{animation:none}}
+.live .src{display:block;margin-top:.3rem;font-size:.85rem;font-weight:400;color:var(--muted)}
+small{display:block;margin-top:2.5rem;color:var(--muted);max-width:32rem}
+small a{color:var(--claret)}
+small+small{margin-top:1.25rem;font-size:1.1rem}
+small+small a{font-weight:800;text-decoration:none;color:var(--claret);padding:0 .15em;background:linear-gradient(var(--sky),var(--sky)) 0 100%/100% .3em no-repeat;transition:background-size .2s ease,color .2s ease}
+small+small a:hover,small+small a:focus-visible{background-size:100% 100%;color:#2a1020}
+small+small a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){small+small a{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Have Burnley won at home yet?</h1>
+  <div class="row" aria-live="polite">
+    <div><div class="n" id="days">0</div><div class="l">days since the last win</div></div>
+    <div><div class="n" id="games">0</div><div class="l">home league games without a win</div></div>
+  </div>
+  <p class="note" id="note"></p>
+  <section class="live" id="live" hidden>
+    <p id="liveout" aria-live="polite"></p>
+  </section>
+  <small>Last win: Burnley 2-0 Leeds United, 18 October 2025. Games and days are counted from then. Checked 19 December 2026.</small>
+  <small><a href="https://paulthatjazz.github.io" target="_blank" rel="noopener">paulthatjazz.github.io</a></small>
+</main>
+<script>
+// Update after each home league game
+var LAST_WIN="2025-10-18";
+var GAMES=25;                       // winless home league games before today's match
+var NEXT={date:"2026-12-19",ko:"15:00",opp:"Stoke City"};
+var RESULTS=[];                     // e.g. {date:"2026-12-19",opp:"Stoke City",score:"1-1",r:"D"}  (r: W, D or L)
+
+var fmt=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
+var today=fmt.format(new Date());
+function dn(s){var p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])/86400000}
+function nice(s){var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}
+var games=GAMES,win=null;
+RESULTS.forEach(function(m){if(win)return;if(m.r==="W")win=m;else games++});
+var days=dn(win?win.date:today)-dn(LAST_WIN);
+document.getElementById("days").textContent=days.toLocaleString("en-GB");
+document.getElementById("games").textContent=games;
+document.title=win?"The wait is over":days.toLocaleString("en-GB")+" days since Burnley’s last home win";
+var note=document.getElementById("note");
+function say(a,b){note.innerHTML="<b></b> <span></span>";note.firstChild.textContent=a;note.lastChild.textContent=b}
+if(win){
+  document.getElementById("title").textContent="The wait is over";
+  say("Burnley beat "+win.opp+" at home on "+nice(win.date)+".","The run lasted "+days+" days and "+games+" games.");
+}else if(RESULTS.length){
+  var m=RESULTS[RESULTS.length-1];
+  say("Latest: Burnley "+m.score+" "+m.opp+".",nice(m.date)+".");
+}else if(today<NEXT.date){
+  say("Next home game: "+NEXT.opp+", "+nice(NEXT.date)+" at "+NEXT.ko+".","");
+}else{
+  say("Burnley v "+NEXT.opp+(today===NEXT.date?" is today at "+NEXT.ko+".":" has been played."),"The count updates once the result is added.");
+}
+
+if(today===NEXT.date&&!RESULTS.length&&!win){document.getElementById("live").hidden=false;initLive();}
+function initLive(){
+  var out=document.getElementById("liveout");
+  var sample=null,timer=null,busy=false,done=false,last="";
+  var kp=NEXT.ko.split(":"),ko=(+kp[0])*60+(+kp[1]);
+  function clock(){var t=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");return (+t[0])*60+(+t[1]);}
+  function hhmm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
+  function show(main,src){out.textContent=main;if(src){var s=document.createElement("span");s.className="src";s.textContent=src;out.appendChild(s);}}
+  function stop(){if(timer){clearInterval(timer);timer=null;}}
+  async function espn(){
+    var res=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates="+NEXT.date.replace(/-/g,""));
+    if(!res.ok)throw new Error("http");
+    var j=await res.json();
+    var ev=(j.events||[]).find(function(e){return /burnley/i.test(e.name||"");});
+    if(!ev)return {state:"unknown"};
+    var bu=null,op=null;
+    ev.competitions[0].competitors.forEach(function(x){if(/burnley/i.test(x.team.displayName))bu=x;else op=x;});
+    var t=ev.status.type;
+    return {state:t.state==="in"?"live":t.state==="post"?"finished":"not_started",burnley:bu?Number(bu.score):null,opponent:op?Number(op.score):null,minute:ev.status.displayClock||t.shortDetail||""};
+  }
+  async function check(){
+    if(busy||done)return;
+    busy=true;
+    try{
+      if(!sample&&window.claude&&claude.use)sample=await claude.use("sample");
+      var r,via;
+      if(sample){via="a web search";r=await sample.json("Search the web for the current live score of Burnley v "+NEXT.opp+" at Turf Moor, Championship, "+nice(NEXT.date)+", kick-off "+NEXT.ko+" UK time. Reply with JSON only, no other text, in this shape: {\"state\":\"not_started\"|\"live\"|\"finished\"|\"unknown\",\"burnley\":number or null,\"opponent\":number or null,\"minute\":string,\"note\":string}. Use \"unknown\" if you cannot find a score for this exact match today.",{webSearch:true});}
+      else{via="ESPN";r=await espn();}
+      out.classList.remove("on");document.querySelector(".row").classList.remove("live");var st=r&&r.state,b=Number(r&&r.burnley),o=Number(r&&r.opponent);
+      var scored=r&&r.burnley!==null&&r.opponent!==null&&isFinite(b)&&isFinite(o);
+      var line=scored?"Burnley "+b+"-"+o+" "+NEXT.opp:"";
+      var src="Updates automatically. From "+via+", so it can lag the real score. Checked "+new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"})+".";
+      if(st==="live"&&scored){show(line+(r.minute?", "+String(r.minute):"")+(b<o?" 💀":""),src);out.classList.add("on");document.querySelector(".row").classList.add("live");if(last&&last!==line){out.classList.remove("flash");void out.offsetWidth;out.classList.add("flash");}last=line;}
+      else if(st==="finished"&&scored){
+        done=true;stop();
+        show("Full time: "+line+(b<o?" 💀":""),"From "+via+". The page code still needs the result added to keep it.");
+        if(b>o){document.getElementById("title").textContent="The wait is over";say("Burnley beat "+NEXT.opp+" at home.","The run lasted "+days+" days and "+games+" games.");}
+        else{document.getElementById("games").textContent=games+1;say("Full time: Burnley "+b+"-"+o+" "+NEXT.opp+".","The count above includes this game.");}
+      }
+      else if(st==="not_started"){show("Not kicked off yet",src);}
+      else{show("No score found yet",src);}
+    }catch(e){
+      var c=e&&e.code;
+      if(c==="not_granted"){show("Live score is off because permission was declined.","");stop();done=true;}
+      else if(c==="rate_limited"){show("Too many checks. Pausing for a few minutes.","");}
+      else{show("Could not check the score. Trying again shortly.","");}
+    }finally{busy=false;}
+  }
+  function tick(){
+    var m=clock();
+    if(m<ko-15){show("Live score appears here from "+hhmm(ko-15)+".","");return;}
+    if(m>ko+150){check().then(stop);return;}
+    check();
+  }
+  tick();
+  timer=setInterval(tick,120000);
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Have Burnley won at home yet?</title>
-<meta name="claude:search" content="A simple counter showing the days and home league games since Burnley FC last won at Turf Moor. The day count updates whenever the page opens. Claret and sky blue, two big numbers. Also known as the Burnley home drought tracker.">
+<meta name="claude:search" content="A simple counter showing the days and home league games since Burnley FC last won at Turf Moor. The numbers update automatically from match results. Claret and sky blue, two big numbers. Also known as the Burnley home drought tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
@@ -24,6 +24,7 @@ h1{font-size:clamp(1.1rem,3.5vw,1.4rem);font-weight:800;margin:0 0 2rem;max-widt
 .row.live #games::after{content:"*";font-size:.45em;vertical-align:top;margin-left:.05em}
 .l{margin-top:.5rem;color:var(--muted)}
 .note{margin-top:2.5rem;padding-left:1rem;border-left:5px solid var(--sky);color:var(--muted)}
+.note+.note{margin-top:1.25rem}
 .note b{color:var(--ink)}
 .live{margin-top:2rem}
 .live button{font:inherit;font-weight:800;padding:.6rem 1.1rem;border:2px solid var(--claret);background:var(--claret);color:var(--bg);border-radius:4px;cursor:pointer}
@@ -53,101 +54,273 @@ small+small a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
     <div><div class="n" id="days">0</div><div class="l">days since the last win</div></div>
     <div><div class="n" id="games">0</div><div class="l">home league games without a win</div></div>
   </div>
-  <p class="note" id="note"></p>
+  <p class="note" id="next"></p>
+  <p class="note" id="nexthome"></p>
+  <p class="note" id="latest"></p>
   <section class="live" id="live" hidden>
     <p id="liveout" aria-live="polite"></p>
   </section>
-  <small>Last win: Burnley 2-0 Leeds United, 18 October 2025. Games and days are counted from then. Checked 19 December 2026.</small>
+  <small id="src">Last win: Burnley 2-0 Leeds United, 18 October 2025. Games and days are counted from then. Updates automatically.</small>
   <small><a href="https://paulthatjazz.github.io" target="_blank" rel="noopener">paulthatjazz.github.io</a></small>
 </main>
 <script>
-// Update after each home league game
-var LAST_WIN="2025-10-18";
-var GAMES=25;                       // winless home league games before today's match
-var NEXT={date:"2026-12-19",ko:"15:00",opp:"Stoke City"};
-var RESULTS=[];                     // e.g. {date:"2026-12-19",opp:"Stoke City",score:"1-1",r:"D"}  (r: W, D or L)
+var TEAM="379";
+var LEAGUES=["eng.1","eng.2","eng.3"];
+var FALLBACK={
+  lastWin:{date:"2025-10-18",opp:"Leeds United",score:"2-0"},
+  games:26,
+  latest:{date:"2026-12-19",opp:"Stoke City",score:"3-3",league:"eng.2"},
+  next:{date:"2026-12-26",ko:"12:30",opp:"Bolton Wanderers",home:false,league:"eng.2"},
+  nextHome:{date:"2026-12-29",ko:"19:45",opp:"Lincoln City",home:true,league:"eng.2"}
+};
 
 var fmt=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
-var today=fmt.format(new Date());
+var timeFmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hour12:false});
+function todayStr(){return fmt.format(new Date())}
 function dn(s){var p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])/86400000}
 function nice(s){var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}
-var games=GAMES,win=null;
-RESULTS.forEach(function(m){if(win)return;if(m.r==="W")win=m;else games++});
-var days=dn(win?win.date:today)-dn(LAST_WIN);
-document.getElementById("days").textContent=days.toLocaleString("en-GB");
-document.getElementById("games").textContent=games;
-document.title=win?"The wait is over":days.toLocaleString("en-GB")+" days since Burnley’s last home win";
-var note=document.getElementById("note");
-function say(a,b){note.innerHTML="<b></b> <span></span>";note.firstChild.textContent=a;note.lastChild.textContent=b}
-if(win){
-  document.getElementById("title").textContent="The wait is over";
-  say("Burnley beat "+win.opp+" at home on "+nice(win.date)+".","The run lasted "+days+" days and "+games+" games.");
-}else if(RESULTS.length){
-  var m=RESULTS[RESULTS.length-1];
-  say("Latest: Burnley "+m.score+" "+m.opp+".",nice(m.date)+".");
-}else if(today<NEXT.date){
-  say("Next home game: "+NEXT.opp+", "+nice(NEXT.date)+" at "+NEXT.ko+".","");
-}else{
-  say("Burnley v "+NEXT.opp+(today===NEXT.date?" is today at "+NEXT.ko+".":" has been played."),"The count updates once the result is added.");
+function londonDate(iso){return fmt.format(new Date(iso))}
+function londonTime(iso){return timeFmt.format(new Date(iso))}
+function seasonYear(d){var y=d.getUTCFullYear(),m=d.getUTCMonth();return m>=6?y:y-1}
+function scoreNum(s){if(s==null||s==="")return null;if(typeof s==="object"){var n=Number(s.value!=null?s.value:s.displayValue);return isFinite(n)?n:null}var n=Number(s);return isFinite(n)?n:null}
+function teamName(t){return t&&(t.displayName||t.name||t.shortDisplayName)||""}
+
+var state={
+  lastWin:FALLBACK.lastWin,
+  prevWinDate:FALLBACK.lastWin.date,
+  games:FALLBACK.games,
+  latest:FALLBACK.latest,
+  next:FALLBACK.next,
+  nextHome:FALLBACK.nextHome,
+  live:null,
+  celebrating:false,
+  fromEspn:false
+};
+var liveTimer=null,busy=false,lastLine="",ftShown=false;
+
+function fill(id,a,b){
+  var note=document.getElementById(id);
+  if(!a){note.hidden=true;note.textContent="";return;}
+  note.hidden=false;
+  note.innerHTML="<b></b> <span></span>";
+  note.firstChild.textContent=a;
+  note.lastChild.textContent=b||"";
+}
+function matchDay(){
+  var today=todayStr();
+  return !!(state.live||(state.next&&state.next.home&&state.next.date===today)||(state.latest&&state.latest.date===today)||(state.celebrating&&state.lastWin.date===today));
+}
+function nextLabel(){
+  if(!state.next)return "";
+  var where=state.next.home?"home":"away";
+  if(todayStr()===state.next.date)return "Next game: "+state.next.opp+" ("+where+") today at "+state.next.ko+".";
+  return "Next game: "+state.next.opp+" ("+where+"), "+nice(state.next.date)+" at "+state.next.ko+".";
+}
+function nextHomeLabel(){
+  if(!state.next||state.next.home||!state.nextHome)return "";
+  if(todayStr()===state.nextHome.date)return "Next home game: "+state.nextHome.opp+" today at "+state.nextHome.ko+".";
+  return "Next home game: "+state.nextHome.opp+", "+nice(state.nextHome.date)+" at "+state.nextHome.ko+".";
 }
 
-if(today===NEXT.date&&!RESULTS.length&&!win){document.getElementById("live").hidden=false;initLive();}
-function initLive(){
-  var out=document.getElementById("liveout");
-  var sample=null,timer=null,busy=false,done=false,last="";
-  var kp=NEXT.ko.split(":"),ko=(+kp[0])*60+(+kp[1]);
-  function clock(){var t=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");return (+t[0])*60+(+t[1]);}
-  function hhmm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
-  function show(main,src){out.textContent=main;if(src){var s=document.createElement("span");s.className="src";s.textContent=src;out.appendChild(s);}}
-  function stop(){if(timer){clearInterval(timer);timer=null;}}
-  async function espn(){
-    var res=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates="+NEXT.date.replace(/-/g,""));
-    if(!res.ok)throw new Error("http");
-    var j=await res.json();
-    var ev=(j.events||[]).find(function(e){return /burnley/i.test(e.name||"");});
-    if(!ev)return {state:"unknown"};
-    var bu=null,op=null;
-    ev.competitions[0].competitors.forEach(function(x){if(/burnley/i.test(x.team.displayName))bu=x;else op=x;});
-    var t=ev.status.type;
-    return {state:t.state==="in"?"live":t.state==="post"?"finished":"not_started",burnley:bu?Number(bu.score):null,opponent:op?Number(op.score):null,minute:ev.status.displayClock||t.shortDetail||""};
+function render(){
+  var today=todayStr();
+  var days=state.celebrating?dn(state.lastWin.date)-dn(state.prevWinDate):dn(today)-dn(state.lastWin.date);
+  document.getElementById("days").textContent=days.toLocaleString("en-GB");
+  document.getElementById("games").textContent=state.games;
+  document.getElementById("title").textContent=state.celebrating?"The wait is over":"Have Burnley won at home yet?";
+  document.title=state.celebrating?"The wait is over":days.toLocaleString("en-GB")+" days since Burnley’s last home win";
+  document.getElementById("src").textContent="Last win: Burnley "+state.lastWin.score+" "+state.lastWin.opp+", "+nice(state.lastWin.date)+". Games and days are counted from then. "+(state.fromEspn?"Updates automatically from ESPN.":"Showing the last saved count until results load.");
+  fill("next",nextLabel(),"");
+  fill("nexthome",nextHomeLabel(),"");
+  if(state.celebrating){
+    fill("latest","Latest: Burnley beat "+state.lastWin.opp+" at home.","The run lasted "+days+" days and "+state.games+" games.");
+  }else if(state.live&&state.live.state==="live"){
+    fill("latest","Latest: Burnley are playing "+state.live.opp+" at home now.","");
+  }else if(state.latest){
+    fill("latest","Latest: Burnley "+state.latest.score+" "+state.latest.opp+".",nice(state.latest.date)+".");
+  }else{
+    fill("latest","","");
   }
-  async function check(){
-    if(busy||done)return;
-    busy=true;
-    try{
-      if(!sample&&window.claude&&claude.use)sample=await claude.use("sample");
-      var r,via;
-      if(sample){via="a web search";r=await sample.json("Search the web for the current live score of Burnley v "+NEXT.opp+" at Turf Moor, Championship, "+nice(NEXT.date)+", kick-off "+NEXT.ko+" UK time. Reply with JSON only, no other text, in this shape: {\"state\":\"not_started\"|\"live\"|\"finished\"|\"unknown\",\"burnley\":number or null,\"opponent\":number or null,\"minute\":string,\"note\":string}. Use \"unknown\" if you cannot find a score for this exact match today.",{webSearch:true});}
-      else{via="ESPN";r=await espn();}
-      out.classList.remove("on");document.querySelector(".row").classList.remove("live");var st=r&&r.state,b=Number(r&&r.burnley),o=Number(r&&r.opponent);
-      var scored=r&&r.burnley!==null&&r.opponent!==null&&isFinite(b)&&isFinite(o);
-      var line=scored?"Burnley "+b+"-"+o+" "+NEXT.opp:"";
-      var src="Updates automatically. From "+via+", so it can lag the real score. Checked "+new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"})+".";
-      if(st==="live"&&scored){show(line+(r.minute?", "+String(r.minute):"")+(b<o?" 💀":""),src);out.classList.add("on");document.querySelector(".row").classList.add("live");if(last&&last!==line){out.classList.remove("flash");void out.offsetWidth;out.classList.add("flash");}last=line;}
-      else if(st==="finished"&&scored){
-        done=true;stop();
-        show("Full time: "+line+(b<o?" 💀":""),"From "+via+". The page code still needs the result added to keep it.");
-        if(b>o){document.getElementById("title").textContent="The wait is over";say("Burnley beat "+NEXT.opp+" at home.","The run lasted "+days+" days and "+games+" games.");}
-        else{document.getElementById("games").textContent=games+1;say("Full time: Burnley "+b+"-"+o+" "+NEXT.opp+".","The count above includes this game.");}
-      }
-      else if(st==="not_started"){show("Not kicked off yet",src);}
-      else{show("No score found yet",src);}
-    }catch(e){
-      var c=e&&e.code;
-      if(c==="not_granted"){show("Live score is off because permission was declined.","");stop();done=true;}
-      else if(c==="rate_limited"){show("Too many checks. Pausing for a few minutes.","");}
-      else{show("Could not check the score. Trying again shortly.","");}
-    }finally{busy=false;}
-  }
-  function tick(){
-    var m=clock();
-    if(m<ko-15){show("Live score appears here from "+hhmm(ko-15)+".","");return;}
-    if(m>ko+150){check().then(stop);return;}
-    check();
-  }
-  tick();
-  timer=setInterval(tick,120000);
 }
+
+function parseEvent(ev,league){
+  var c=ev.competitions&&ev.competitions[0];
+  if(!c||c.neutralSite)return null;
+  var bu=null,op=null;
+  (c.competitors||[]).forEach(function(x){if(/burnley/i.test(teamName(x.team)))bu=x;else op=x;});
+  if(!bu||(bu.homeAway!=="home"&&bu.homeAway!=="away"))return null;
+  var st=(c.status&&c.status.type)||(ev.status&&ev.status.type)||{};
+  var b=scoreNum(bu.score),o=scoreNum(op&&op.score);
+  var completed=!!st.completed||st.state==="post";
+  return {
+    id:String(ev.id||""),
+    date:londonDate(ev.date||c.date),
+    ko:londonTime(ev.date||c.date),
+    iso:ev.date||c.date,
+    league:league||(ev.league&&ev.league.slug)||"",
+    home:bu.homeAway==="home",
+    opp:teamName(op&&op.team)||"the opposition",
+    burnley:b,
+    opponent:o,
+    score:b!=null&&o!=null?b+"-"+o:"",
+    state:st.state==="in"?"live":completed?"finished":"not_started",
+    completed:completed,
+    won:completed&&(bu.winner===true||(b!=null&&o!=null&&b>o)),
+    minute:(c.status&&(c.status.displayClock||c.status.type&&c.status.type.shortDetail))||(ev.status&&ev.status.displayClock)||""
+  };
+}
+
+async function getJSON(url){
+  var res=await fetch(url);
+  if(!res.ok)return null;
+  return res.json();
+}
+async function schedule(league,query){
+  var j=await getJSON("https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/teams/"+TEAM+"/schedule?"+query);
+  return ((j&&j.events)||[]).map(function(ev){ev.league=ev.league||{slug:league};return ev;});
+}
+function leagueGames(events){
+  var seen={},out=[];
+  events.forEach(function(ev){
+    var m=parseEvent(ev);
+    if(!m||!m.id||seen[m.id])return;
+    seen[m.id]=1;out.push(m);
+  });
+  return out.sort(function(a,b){return a.iso<b.iso?-1:a.iso>b.iso?1:0});
+}
+function homeGames(events){
+  return leagueGames(events).filter(function(m){return m.home;});
+}
+function lastWinIn(games){
+  for(var i=games.length-1;i>=0;i--)if(games[i].completed&&games[i].won)return games[i];
+  return null;
+}
+
+async function loadFromEspn(){
+  var season=seasonYear(new Date()),events=[];
+  var current=await Promise.all(LEAGUES.map(function(lg){
+    return Promise.all([schedule(lg,"season="+season),schedule(lg,"fixture=true")]);
+  }));
+  current.forEach(function(pair){events=events.concat(pair[0],pair[1]);});
+  var games=homeGames(events);
+  var fixtures=leagueGames(events);
+  for(var s=season-1;s>=season-4;s--){
+    var wins=games.filter(function(m){return m.completed&&m.won});
+    var lastHome=games.filter(function(m){return m.completed}).pop();
+    if(wins.length&&!(lastHome&&lastHome.won&&wins.length<2))break;
+    var prev=await Promise.all(LEAGUES.map(function(lg){return schedule(lg,"season="+s);}));
+    prev.forEach(function(list){events=events.concat(list);});
+    games=homeGames(events);
+    fixtures=leagueGames(events);
+  }
+  var lastWin=lastWinIn(games);
+  if(!lastWin)throw new Error("no win");
+  var completed=games.filter(function(m){return m.completed});
+  var lastHome=completed[completed.length-1];
+  var celebrating=!!(lastHome&&lastHome.won);
+  var prevWin=null;
+  if(celebrating){
+    for(var i=completed.length-2;i>=0;i--)if(completed[i].won){prevWin=completed[i];break;}
+    if(!prevWin)prevWin={date:FALLBACK.lastWin.date,iso:FALLBACK.lastWin.date};
+  }
+  var droughtFrom=celebrating?prevWin:lastWin;
+  var after=completed.filter(function(m){return m.iso>droughtFrom.iso&&(!celebrating||m.id!==lastHome.id)});
+  var latest=null;
+  for(var j=completed.length-1;j>=0;j--){if(!completed[j].won){latest=completed[j];break;}}
+  var next=null,nextHome=null,live=null,today=todayStr();
+  fixtures.forEach(function(m){
+    if(m.completed)return;
+    if(m.home&&(m.date===today||m.state==="live"))live=m;
+    if(!next&&m.date>=today)next=m;
+    if(!nextHome&&m.home&&m.date>=today)nextHome=m;
+  });
+  state={
+    lastWin:{date:lastWin.date,opp:lastWin.opp,score:lastWin.score},
+    prevWinDate:celebrating?prevWin.date:lastWin.date,
+    games:after.length,
+    latest:latest?{date:latest.date,opp:latest.opp,score:latest.score,league:latest.league}:null,
+    next:next?{date:next.date,ko:next.ko,opp:next.opp,home:next.home,league:next.league}:null,
+    nextHome:nextHome?{date:nextHome.date,ko:nextHome.ko,opp:nextHome.opp,home:true,league:nextHome.league}:null,
+    live:live,
+    celebrating:celebrating,
+    fromEspn:true
+  };
+}
+
+function showLive(main,src){
+  var out=document.getElementById("liveout");
+  out.textContent=main;
+  if(src){var s=document.createElement("span");s.className="src";s.textContent=src;out.appendChild(s);}
+}
+function stopLive(){if(liveTimer){clearInterval(liveTimer);liveTimer=null;}}
+function liveMatch(){
+  if(state.live)return state.live;
+  if(state.next&&state.next.home&&state.next.date===todayStr())return state.next;
+  if(state.latest&&state.latest.date===todayStr())return {date:state.latest.date,opp:state.latest.opp,league:state.latest.league||(state.next&&state.next.league)||"eng.2"};
+  if(state.celebrating&&state.lastWin.date===todayStr())return {date:state.lastWin.date,opp:state.lastWin.opp,league:(state.next&&state.next.league)||"eng.2"};
+  return null;
+}
+async function checkLive(){
+  var match=liveMatch();
+  if(!match){document.getElementById("live").hidden=true;stopLive();return;}
+  document.getElementById("live").hidden=false;
+  var out=document.getElementById("liveout");
+  try{
+    var league=match.league||"eng.2";
+    var j=await getJSON("https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?dates="+match.date.replace(/-/g,""));
+    var ev=j&&(j.events||[]).find(function(e){return /burnley/i.test(e.name||"");});
+    var r=ev?parseEvent(ev,league):null;
+    if(r&&!r.home)r=null;
+    out.classList.remove("on");document.querySelector(".row").classList.remove("live");
+    var src="Updates automatically. From ESPN, so it can lag the real score. Checked "+new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"})+".";
+    if(r&&r.state==="live"&&r.score){
+      var line="Burnley "+r.score+" "+r.opp;
+      showLive(line+(r.minute?", "+r.minute:"")+(r.burnley<r.opponent?" 💀":""),src);
+      out.classList.add("on");document.querySelector(".row").classList.add("live");
+      if(lastLine&&lastLine!==line){out.classList.remove("flash");void out.offsetWidth;out.classList.add("flash");}
+      lastLine=line;state.live=r;render();
+    }else if(r&&r.state==="finished"&&r.score){
+      showLive("Full time: Burnley "+r.score+" "+r.opp+(r.burnley<r.opponent?" 💀":""),"From ESPN.");
+      stopLive();
+      if(!ftShown){
+        ftShown=true;
+        var already=((state.latest&&state.latest.date===todayStr()&&state.latest.score===r.score)||(state.celebrating&&state.lastWin.date===todayStr()&&state.lastWin.score===r.score));
+        if(!already){await loadFromEspn();render();}
+        document.getElementById("live").hidden=false;
+      }
+    }else if(r&&r.state==="not_started"){
+      showLive("Not kicked off yet",src);
+    }else{
+      showLive("No score found yet",src);
+    }
+  }catch(e){
+    showLive("Could not check the score. Trying again shortly.","");
+  }
+}
+function startLive(){
+  stopLive();
+  if(!matchDay()){document.getElementById("live").hidden=true;return;}
+  checkLive();
+  if(!ftShown)liveTimer=setInterval(checkLive,120000);
+}
+
+async function refresh(){
+  if(busy)return;
+  busy=true;
+  try{
+    await loadFromEspn();
+    render();
+    startLive();
+  }catch(e){
+    state.fromEspn=false;
+    render();
+  }finally{busy=false;}
+}
+
+render();
+refresh();
+setInterval(refresh,900000);
+setInterval(render,60000);
 </script>
 </body>
 </html>

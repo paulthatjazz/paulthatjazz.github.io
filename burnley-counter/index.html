@@ -18,14 +18,20 @@ html{height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;line-height:1.4}
 main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem}
 h1{font-size:clamp(1.1rem,3.5vw,1.4rem);font-weight:800;margin:0 0 2rem;max-width:28rem}
-#rainblock[hidden],#cloroxwrap[hidden]{display:none}
-#rainwrap,#cloroxwrap{position:relative;margin:0 0 2rem}
+#rainblock[hidden],#celeblock[hidden],#rainwrap[hidden],#cloroxwrap[hidden]{display:none}
+#rainwrap,#cloroxwrap,#carltonwrap{position:relative;z-index:0;margin:0 0 2rem;isolation:isolate}
+#celeblock{margin:0 0 2rem}
+#carltonwrap{width:min(100%,min(42vh,16.8rem));margin-left:auto;margin-right:auto}
+#carlton{display:block;position:relative;z-index:0;width:100%;height:auto}
+#carltoncrest{position:absolute;z-index:1;width:24%;height:auto;margin:0;transform:translate(-50%,-50%);pointer-events:none}
+#carltoncrest[hidden]{display:none}
 #rainwrap{width:100%}
-#cloroxwrap{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;overflow:hidden;border-radius:4px}
-#rain{display:block;width:100%;height:auto;max-height:min(70vh,28rem);background:#000;border-radius:4px}
-#clorox{display:block;width:auto;max-width:100%;height:auto;max-height:min(70vh,28rem);background:#000}
-#crest,#cloroxcrest{position:absolute;height:auto;margin:0;transform:translate(-50%,-50%);pointer-events:none}
+#cloroxwrap{width:min(100%,min(70vh,28rem));margin-left:auto;margin-right:auto;overflow:hidden;border-radius:4px}
+#rain{display:block;position:relative;z-index:0;width:100%;height:auto;max-height:min(70vh,28rem);background:#000;border-radius:4px}
+#clorox{display:block;position:relative;z-index:0;width:100%;height:auto;background:#000}
+#crest,#cloroxcrest{position:absolute;z-index:1;height:auto;margin:0;transform:translate(-50%,-50%);pointer-events:none}
 #crest{left:63.1%;top:48.7%;width:24%}
+#cloroxcrest{width:39.2%}
 #cloroxcrest[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:1.5rem 3.5rem;border-top:6px solid var(--claret);padding-top:1.5rem}
 .n{font-weight:800;font-size:clamp(5rem,26vw,9.5rem);line-height:.9;letter-spacing:-.04em;color:var(--claret);font-variant-numeric:tabular-nums}
@@ -54,22 +60,31 @@ small+small a{font-weight:800;text-decoration:none;color:var(--claret);padding:0
 small+small a:hover,small+small a:focus-visible{background-size:100% 100%;color:#2a1020}
 small+small a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){small+small a{transition:none}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+#fx[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#fx{display:none!important}}
 </style>
 </head>
 <body>
 <main>
+  <div id="celeblock" hidden>
+    <div id="carltonwrap">
+      <img id="carlton" src="fHctp.gif" alt="" width="350" height="497">
+      <img id="carltoncrest" src="Burnley_FC_Logo.svg.webp" alt="" width="960" height="1104" hidden>
+    </div>
+  </div>
   <div id="rainblock" hidden>
     <div id="rainwrap">
-      <video id="rain" playsinline autoplay loop muted controls preload="auto">
+      <video id="rain" playsinline loop muted controls preload="auto">
         <source src="drrain.mp4" type="video/mp4">
       </video>
       <img id="crest" src="Burnley_FC_Logo.svg.webp" alt="" width="960" height="1104">
     </div>
     <div id="cloroxwrap" hidden>
-      <video id="clorox" playsinline loop muted controls preload="none">
+      <video id="clorox" playsinline loop muted controls preload="auto">
         <source src="clorox-jump-out-window.mp4" type="video/mp4">
       </video>
-      <img id="cloroxcrest" src="Burnley_FC_Logo.svg.webp" alt="" width="960" height="1104">
+      <img id="cloroxcrest" src="Burnley_FC_Logo.svg.webp" alt="" width="960" height="1104" hidden>
     </div>
   </div>
   <h1 id="title">Have Burnley won at home yet?</h1>
@@ -86,6 +101,9 @@ small+small a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
   <small id="src">Last win: Burnley 2-0 Leeds United, 18 October 2025. Games and days are counted from then. Updates automatically.</small>
   <small><a href="https://paulthatjazz.github.io" target="_blank" rel="noopener">paulthatjazz.github.io</a></small>
 </main>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+<script src="clorox-face-track.js"></script>
+<script src="carlton-face-track.js"></script>
 <script>
 var TEAM="379";
 var LEAGUES=["eng.1","eng.2","eng.3"];
@@ -145,6 +163,13 @@ function nextHomeLabel(){
   return "Next home game: "+state.nextHome.opp+", "+nice(state.nextHome.date)+" at "+state.nextHome.ko+".";
 }
 
+function playMuted(video){
+  if(!video.paused)return;
+  var start=function(){if(video.paused)video.play().catch(function(){});};
+  start();
+  if(video.readyState<2)video.addEventListener("loadeddata",start,{once:true});
+}
+
 function render(){
   var today=todayStr();
   var days=state.celebrating?dn(state.lastWin.date)-dn(state.prevWinDate):dn(today)-dn(state.lastWin.date);
@@ -152,14 +177,31 @@ function render(){
   document.getElementById("games").textContent=state.games;
   var rain=document.getElementById("rain");
   var clorox=document.getElementById("clorox");
+  var showCelebrate=state.celebrating;
   var showRain=!state.celebrating&&days>365;
+  var showClorox=showRain&&clipPick==="clorox";
+  document.getElementById("celeblock").hidden=!showCelebrate;
   document.getElementById("rainblock").hidden=!showRain;
-  if(showRain){
-    if(rain.paused)rain.play().catch(function(){});
-  }else{
+  document.getElementById("rainwrap").hidden=!showRain||showClorox;
+  document.getElementById("cloroxwrap").hidden=!showClorox;
+  if(showCelebrate){
     rain.pause();
+    clorox.pause();
+    startCarltonCrest();
+  }else{
+    stopCarltonCrest();
+    if(showRain&&!showClorox){
+      playMuted(rain);
+      clorox.pause();
+    }else if(showClorox){
+      rain.pause();
+      playMuted(clorox);
+      startCloroxCrest();
+    }else{
+      rain.pause();
+      clorox.pause();
+    }
   }
-  clorox.pause();
   document.getElementById("title").textContent=state.celebrating?"The wait is over":"Have Burnley won at home yet?";
   document.title=state.celebrating?"The wait is over":days.toLocaleString("en-GB")+" days since Burnley’s last home win";
   document.getElementById("src").textContent="Last win: Burnley "+state.lastWin.score+" "+state.lastWin.opp+", "+nice(state.lastWin.date)+". Games and days are counted from then. "+(state.fromEspn?"Updates automatically from ESPN.":"Showing the last saved count until results load.");
@@ -174,6 +216,7 @@ function render(){
   }else{
     fill("latest","","");
   }
+  syncFireworks(state.celebrating);
 }
 
 function parseEvent(ev,league){
@@ -350,7 +393,136 @@ async function refresh(){
   }finally{busy=false;}
 }
 
-var cloroxTrack=null,cloroxRaf=null;
+var fireworks={on:false,raf:null,burstTimer:null,pts:[],rockets:[],was:false,reduce:window.matchMedia("(prefers-reduced-motion: reduce)")};
+function fxColors(){
+  var r=getComputedStyle(document.documentElement);
+  var claret=r.getPropertyValue("--claret").trim()||"#6c1d45";
+  var sky=r.getPropertyValue("--sky").trim()||"#7cc4dd";
+  return [claret,sky,"#ffffff","#ffd166","#ff6b9d"];
+}
+function resizeFx(){
+  var c=document.getElementById("fx");
+  if(!c||!fireworks.ctx)return;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var v=fxViewport();
+  c.width=Math.floor(v.w*dpr);
+  c.height=Math.floor(v.h*dpr);
+  c.style.width=v.w+"px";
+  c.style.height=v.h+"px";
+  fireworks.ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function fxViewport(){
+  return {w:window.innerWidth||document.documentElement.clientWidth,h:window.innerHeight||document.documentElement.clientHeight};
+}
+function fxBurstRandom(){
+  if(!fireworks.on)return;
+  var v=fxViewport(),pad=.07;
+  fxExplode(v.w*(pad+Math.random()*(1-pad*2)),v.h*(pad+Math.random()*(1-pad*2)),42+Math.random()*38);
+}
+function fxExplode(x,y,n){
+  var cols=fxColors();
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,sp=2+Math.random()*5;
+    fireworks.pts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:.007+Math.random()*.008,col:cols[Math.floor(Math.random()*cols.length)],sz:3+Math.random()*3.5,g:.07});
+  }
+}
+function fxLaunch(){
+  if(!fireworks.on)return;
+  var v=fxViewport(),g=.18,ty=v.h*(.08+Math.random()*.62),from=v.h+12;
+  fireworks.rockets.push({x:v.w*(.08+Math.random()*.84),y:from,ty:ty,vx:(Math.random()-.5)*2.2,vy:-Math.sqrt(2*g*Math.max(from-ty,60))*1.03,col:fxColors()[0]});
+}
+function fxDot(ctx,x,y,r,col,a){
+  ctx.save();
+  ctx.globalCompositeOperation="source-over";
+  ctx.globalAlpha=a;
+  ctx.shadowBlur=10;
+  ctx.shadowColor=col;
+  ctx.fillStyle=col;
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+function fxTick(){
+  if(!fireworks.on)return;
+  var ctx=fireworks.ctx,v=fxViewport(),w=v.w,h=v.h;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  for(var r=fireworks.rockets.length-1;r>=0;r--){
+    var k=fireworks.rockets[r];
+    k.x+=k.vx;k.y+=k.vy;k.vy+=.18;
+    fxDot(ctx,k.x,k.y,3,k.col,.95);
+    if(k.y<=k.ty){fxExplode(k.x,Math.max(k.ty,k.y),55+Math.random()*35);fireworks.rockets.splice(r,1);}
+    else if(k.y>h+40)fireworks.rockets.splice(r,1);
+  }
+  for(var i=fireworks.pts.length-1;i>=0;i--){
+    var p=fireworks.pts[i];
+    p.vx*=.98;p.vy=p.vy*.98+p.g;p.x+=p.vx;p.y+=p.vy;p.life-=p.dec;
+    if(p.life<=0){fireworks.pts.splice(i,1);continue;}
+    fxDot(ctx,p.x,p.y,p.sz,p.col,Math.min(1,p.life));
+  }
+  fireworks.raf=requestAnimationFrame(fxTick);
+}
+function startFireworks(big){
+  if(fireworks.reduce.matches)return;
+  var c=document.getElementById("fx");
+  if(!c)return;
+  if(!fireworks.on){
+    fireworks.on=true;
+    c.hidden=false;
+    fireworks.ctx=c.getContext("2d");
+    resizeFx();
+    window.addEventListener("resize",resizeFx);
+    fireworks.raf=requestAnimationFrame(fxTick);
+    fireworks.burstTimer=setInterval(function(){
+      fxBurstRandom();
+      if(Math.random()<.55)fxBurstRandom();
+      if(Math.random()<.35)fxLaunch();
+    },520+Math.random()*380);
+  }
+  if(big){
+    fxBurstRandom();fxBurstRandom();fxBurstRandom();
+    for(var b=0;b<10;b++)setTimeout(fxBurstRandom,b*140);
+    for(var j=0;j<5;j++)setTimeout(fxLaunch,j*160);
+  }
+}
+function stopFireworks(){
+  fireworks.on=false;
+  if(fireworks.raf)cancelAnimationFrame(fireworks.raf);
+  fireworks.raf=null;
+  if(fireworks.burstTimer){clearInterval(fireworks.burstTimer);fireworks.burstTimer=null;}
+  fireworks.pts=[];fireworks.rockets=[];
+  var c=document.getElementById("fx");
+  if(c){
+    c.hidden=true;
+    if(fireworks.ctx)fireworks.ctx.clearRect(0,0,c.width,c.height);
+  }
+  window.removeEventListener("resize",resizeFx);
+}
+function syncFireworks(celebrating){
+  if(celebrating){
+    startFireworks(!fireworks.was);
+  }else{
+    stopFireworks();
+  }
+  fireworks.was=celebrating;
+}
+
+var clipPick=Math.random()<0.5?"rain":"clorox";
+var cloroxTrack=null,cloroxRaf=null,cloroxStarted=false;
+function useCloroxTrack(j){
+  cloroxTrack=j;
+  if(cloroxRaf)cancelAnimationFrame(cloroxRaf);
+  placeCloroxCrest();
+}
+function startCloroxCrest(){
+  if(cloroxStarted)return;
+  cloroxStarted=true;
+  if(window.CLOROX_FACE_TRACK){useCloroxTrack(window.CLOROX_FACE_TRACK);return;}
+  fetch("clorox-face.json").then(function(r){return r.json();}).then(useCloroxTrack).catch(function(){});
+}
 function placeCloroxCrest(){
   var v=document.getElementById("clorox");
   var img=document.getElementById("cloroxcrest");
@@ -374,19 +546,83 @@ function placeCloroxCrest(){
       img.hidden=false;
       img.style.left=(f[0]*100)+"%";
       img.style.top=(f[1]*100)+"%";
-      img.style.width=(f[2]*2)+"%";
+      img.style.width=(f[2]*126)+"%";
     }
   }
   cloroxRaf=requestAnimationFrame(placeCloroxCrest);
 }
-if(!document.getElementById("cloroxwrap").hidden){
-  fetch("clorox-face.json").then(function(r){return r.json();}).then(function(j){
-    cloroxTrack=j;
-    if(cloroxRaf)cancelAnimationFrame(cloroxRaf);
-    placeCloroxCrest();
-  }).catch(function(){});
+var carltonTrack=null,carltonRaf=null,carltonStarted=false,carltonT0=0;
+function carltonLoopMs(track){
+  if(track.durations){
+    var m=0;for(var d=0;d<track.durations.length;d++)m+=track.durations[d];return m;
+  }
+  return track.frames.length*1000/(track.fps||16.67);
 }
-
+function carltonFrameIndex(track,tMs){
+  if(track.durations){
+    var t=tMs%carltonLoopMs(track),acc=0;
+    for(var i=0;i<track.durations.length;i++){
+      acc+=track.durations[i];
+      if(t<acc)return i;
+    }
+    return track.durations.length-1;
+  }
+  var i=Math.floor(tMs*track.fps/1000);
+  return((i%track.frames.length)+track.frames.length)%track.frames.length;
+}
+function carltonFrameTimeSec(track,idx){
+  if(track.durations){
+    var ms=0;for(var j=0;j<idx;j++)ms+=track.durations[j];
+    return ms/1000;
+  }
+  return idx/(track.fps||16.67);
+}
+function useCarltonTrack(j){
+  carltonTrack=j;
+  carltonT0=performance.now();
+  if(carltonRaf)cancelAnimationFrame(carltonRaf);
+  placeCarltonCrest();
+}
+function startCarltonCrest(){
+  if(carltonStarted&&carltonTrack){placeCarltonCrest();return;}
+  carltonStarted=true;
+  if(window.CARLTON_FACE_TRACK){useCarltonTrack(window.CARLTON_FACE_TRACK);return;}
+  fetch("carlton-face.json").then(function(r){return r.json();}).then(useCarltonTrack).catch(function(){});
+}
+function stopCarltonCrest(){
+  carltonStarted=false;
+  if(carltonRaf)cancelAnimationFrame(carltonRaf);
+  carltonRaf=null;
+  var img=document.getElementById("carltoncrest");
+  if(img)img.hidden=true;
+}
+function placeCarltonCrest(){
+  if(!carltonStarted||!state.celebrating){carltonRaf=null;return;}
+  var gif=document.getElementById("carlton");
+  var img=document.getElementById("carltoncrest");
+  if(carltonTrack&&gif&&img){
+    var tMs=performance.now()-carltonT0;
+    var i=carltonFrameIndex(carltonTrack,tMs);
+    var frames=carltonTrack.frames;
+    var f=frames[i];
+    if(!f){
+      for(var k=i-1;k>=0;k--){
+        if(frames[k]){
+          if(tMs/1000-carltonFrameTimeSec(carltonTrack,k)<=1)f=frames[k];
+          break;
+        }
+      }
+    }
+    if(!f){img.hidden=true;}
+    else{
+      img.hidden=false;
+      img.style.left=(f[0]*100)+"%";
+      img.style.top=(f[1]*100)+"%";
+      img.style.width=(f[2]*126)+"%";
+    }
+  }
+  carltonRaf=requestAnimationFrame(placeCarltonCrest);
+}
 render();
 refresh();
 setInterval(refresh,900000);

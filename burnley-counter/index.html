@@ -18,6 +18,15 @@ html{height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;line-height:1.4}
 main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem}
 h1{font-size:clamp(1.1rem,3.5vw,1.4rem);font-weight:800;margin:0 0 2rem;max-width:28rem}
+#rainblock[hidden],#cloroxwrap[hidden]{display:none}
+#rainwrap,#cloroxwrap{position:relative;margin:0 0 2rem}
+#rainwrap{width:100%}
+#cloroxwrap{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;overflow:hidden;border-radius:4px}
+#rain{display:block;width:100%;height:auto;max-height:min(70vh,28rem);background:#000;border-radius:4px}
+#clorox{display:block;width:auto;max-width:100%;height:auto;max-height:min(70vh,28rem);background:#000}
+#crest,#cloroxcrest{position:absolute;height:auto;margin:0;transform:translate(-50%,-50%);pointer-events:none}
+#crest{left:63.1%;top:48.7%;width:24%}
+#cloroxcrest[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:1.5rem 3.5rem;border-top:6px solid var(--claret);padding-top:1.5rem}
 .n{font-weight:800;font-size:clamp(5rem,26vw,9.5rem);line-height:.9;letter-spacing:-.04em;color:var(--claret);font-variant-numeric:tabular-nums}
 .row div:nth-child(2) .n{color:var(--ink)}
@@ -49,6 +58,20 @@ small+small a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 </head>
 <body>
 <main>
+  <div id="rainblock" hidden>
+    <div id="rainwrap">
+      <video id="rain" playsinline autoplay loop muted controls preload="auto">
+        <source src="drrain.mp4" type="video/mp4">
+      </video>
+      <img id="crest" src="Burnley_FC_Logo.svg.webp" alt="" width="960" height="1104">
+    </div>
+    <div id="cloroxwrap" hidden>
+      <video id="clorox" playsinline loop muted controls preload="none">
+        <source src="clorox-jump-out-window.mp4" type="video/mp4">
+      </video>
+      <img id="cloroxcrest" src="Burnley_FC_Logo.svg.webp" alt="" width="960" height="1104">
+    </div>
+  </div>
   <h1 id="title">Have Burnley won at home yet?</h1>
   <div class="row" aria-live="polite">
     <div><div class="n" id="days">0</div><div class="l">days since the last win</div></div>
@@ -127,6 +150,16 @@ function render(){
   var days=state.celebrating?dn(state.lastWin.date)-dn(state.prevWinDate):dn(today)-dn(state.lastWin.date);
   document.getElementById("days").textContent=days.toLocaleString("en-GB");
   document.getElementById("games").textContent=state.games;
+  var rain=document.getElementById("rain");
+  var clorox=document.getElementById("clorox");
+  var showRain=!state.celebrating&&days>365;
+  document.getElementById("rainblock").hidden=!showRain;
+  if(showRain){
+    if(rain.paused)rain.play().catch(function(){});
+  }else{
+    rain.pause();
+  }
+  clorox.pause();
   document.getElementById("title").textContent=state.celebrating?"The wait is over":"Have Burnley won at home yet?";
   document.title=state.celebrating?"The wait is over":days.toLocaleString("en-GB")+" days since Burnley’s last home win";
   document.getElementById("src").textContent="Last win: Burnley "+state.lastWin.score+" "+state.lastWin.opp+", "+nice(state.lastWin.date)+". Games and days are counted from then. "+(state.fromEspn?"Updates automatically from ESPN.":"Showing the last saved count until results load.");
@@ -315,6 +348,43 @@ async function refresh(){
     state.fromEspn=false;
     render();
   }finally{busy=false;}
+}
+
+var cloroxTrack=null,cloroxRaf=null;
+function placeCloroxCrest(){
+  var v=document.getElementById("clorox");
+  var img=document.getElementById("cloroxcrest");
+  if(cloroxTrack&&v&&img){
+    var i=Math.round(v.currentTime*cloroxTrack.fps);
+    if(i<0)i=0;
+    if(i>=cloroxTrack.frames.length)i=cloroxTrack.frames.length-1;
+    var frames=cloroxTrack.frames;
+    var f=frames[i];
+    if(!f){
+      var fps=cloroxTrack.fps||60;
+      for(var k=i-1;k>=0;k--){
+        if(frames[k]){
+          if((v.currentTime-(k/fps))<=1)f=frames[k];
+          break;
+        }
+      }
+    }
+    if(!f){img.hidden=true;}
+    else{
+      img.hidden=false;
+      img.style.left=(f[0]*100)+"%";
+      img.style.top=(f[1]*100)+"%";
+      img.style.width=(f[2]*2)+"%";
+    }
+  }
+  cloroxRaf=requestAnimationFrame(placeCloroxCrest);
+}
+if(!document.getElementById("cloroxwrap").hidden){
+  fetch("clorox-face.json").then(function(r){return r.json();}).then(function(j){
+    cloroxTrack=j;
+    if(cloroxRaf)cancelAnimationFrame(cloroxRaf);
+    placeCloroxCrest();
+  }).catch(function(){});
 }
 
 render();
